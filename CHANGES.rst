@@ -30,6 +30,8 @@
   punctuation.
 - Fixed directive arguments that span multiple lines (e.g., multiple signatures in
   ``py:function``) losing their indentation and breaking out of the directive.
+- Tables with an empty first cell in any row now retain their grid borders so
+  that formatting preserves the header and all body rows.
 
 
 
