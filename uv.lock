@@ -679,10 +679,8 @@ source = { editable = "." }
 dependencies = [
     { name = "black" },
     { name = "click" },
-    { name = "coverage" },
     { name = "docutils", version = "0.21.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "docutils", version = "0.22.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "docutils-stubs" },
     { name = "libcst" },
     { name = "platformdirs", version = "4.12.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "platformdirs", version = "4.13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -690,9 +688,7 @@ dependencies = [
     { name = "sphinx", version = "8.1.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "sphinx", version = "9.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "tabulate" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
-    { name = "types-docutils" },
 ]
 
 [package.optional-dependencies]
@@ -706,6 +702,8 @@ ci = [
 ]
 dev = [
     { name = "aiohttp" },
+    { name = "coverage" },
+    { name = "docutils-stubs" },
     { name = "packaging" },
     { name = "pre-commit", version = "4.6.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "pre-commit", version = "4.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -715,15 +713,19 @@ dev = [
     { name = "ruff" },
     { name = "tox-uv", version = "1.36.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "tox-uv", version = "1.37.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "types-docutils" },
 ]
 lint = [
+    { name = "docutils-stubs" },
     { name = "pre-commit", version = "4.6.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "pre-commit", version = "4.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pyright" },
     { name = "ruff" },
+    { name = "types-docutils" },
 ]
 test = [
     { name = "aiohttp" },
+    { name = "coverage" },
     { name = "pytest" },
     { name = "pytest-aiohttp" },
     { name = "tox-uv", version = "1.36.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -735,16 +737,12 @@ requires-dist = [
     { name = "aiohttp", marker = "extra == 'd'" },
     { name = "black", specifier = ">=24" },
     { name = "click", specifier = ">=8" },
-    { name = "coverage", specifier = ">=7.11.0" },
     { name = "docutils", specifier = ">=0.21" },
-    { name = "docutils-stubs", specifier = "==0.0.22" },
     { name = "libcst", specifier = ">=1" },
     { name = "platformdirs", specifier = ">=4" },
     { name = "roman" },
     { name = "sphinx", specifier = ">=7" },
-    { name = "tabulate", specifier = ">=0.10.0" },
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=0.10" },
-    { name = "types-docutils", specifier = "==0.23.0.20260827" },
 ]
 provides-extras = ["d"]
 
@@ -752,6 +750,8 @@ provides-extras = ["d"]
 ci = [{ name = "coveralls" }]
 dev = [
     { name = "aiohttp" },
+    { name = "coverage", specifier = ">=7.11.0" },
+    { name = "docutils-stubs", specifier = "==0.0.22" },
     { name = "packaging" },
     { name = "pre-commit" },
     { name = "pyright", specifier = ">=1.1.406" },
@@ -759,14 +759,18 @@ dev = [
     { name = "pytest-aiohttp" },
     { name = "ruff", specifier = ">=0.15.10" },
     { name = "tox-uv", specifier = ">=1.22.1" },
+    { name = "types-docutils", specifier = "==0.23.0.20261107" },
 ]
 lint = [
+    { name = "docutils-stubs", specifier = "==0.0.22" },
     { name = "pre-commit" },
     { name = "pyright", specifier = ">=1.1.406" },
     { name = "ruff", specifier = ">=0.15.10" },
+    { name = "types-docutils", specifier = "==0.23.0.20261107" },
 ]
 test = [
     { name = "aiohttp" },
+    { name = "coverage", specifier = ">=7.11.0" },
     { name = "pytest" },
     { name = "pytest-aiohttp" },
     { name = "tox-uv", specifier = ">=1.22.1" },
@@ -2172,15 +2176,6 @@ wheels = [
 ]
 
 [[package]]
-name = "tabulate"
-version = "0.10.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/46/58/8c37dea7bbf769b20d58e7ace7e5edfe65b849442b00ffcdd56be88697c6/tabulate-0.10.0.tar.gz", hash = "sha256:e2cfde8f79420f6deeffdeda9aaec3b6bc5abce947655d17ac662b126e48a60d", size = 91754, upload-time = "2026-03-04T18:55:34.402Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/99/55/db07de81b5c630da5cbf5c7df646580ca26dfaefa593667fc6f2fe016d2e/tabulate-0.10.0-py3-none-any.whl", hash = "sha256:f0b0622e567335c8fabaaa659f1b33bcb6ddfe2e496071b743aa113f8774f2d3", size = 39814, upload-time = "2026-03-04T18:55:31.284Z" },
-]
-
-[[package]]
 name = "tomli"
 version = "2.5.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2401,11 +2396,11 @@ wheels = [
 
 [[package]]
 name = "types-docutils"
-version = "0.23.0.20260827"
+version = "0.23.0.20261107"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/3c/f8/55b739a017fe34c1790a1e8cf1a63c8cf50d7e64777e9b2f12032a73515d/types_docutils-0.23.0.20260827.tar.gz", hash = "sha256:757ca7313a337f83b761d917fe71e60d723376898338105aa78505b5214f4c5c", size = 58209, upload-time = "2026-08-27T12:06:52.325Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5f/80/d19724558bad27983fa500f0e44f159e97031bbc842207995b66480baa21/types_docutils-0.23.0.20261107.tar.gz", hash = "sha256:9bb297fc33fe0f606c883217779a4f532ee023d7da852dcc244513c0f100228a", size = 58673, upload-time = "2026-11-07T07:55:19.171Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3a/ab/6939f1ce2b1e02e2f19e7ce85728570a27740224031fb13a9dd044731943/types_docutils-0.23.0.20260827-py3-none-any.whl", hash = "sha256:4db1342b6defed4de29cb2d65ab295e3ecc13808f2718ee2980ed18cfafef730", size = 92112, upload-time = "2026-08-27T12:06:51.31Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/26/5ffc9517119f08e530509af6296c6e8fff36176ef479ddb8f765fdfee8fd/types_docutils-0.23.0.20261107-py3-none-any.whl", hash = "sha256:47def8a8c78bff72d6aa86a6daaa0a49ef3911e1f538f911f1bbd8006f3e196e", size = 92176, upload-time = "2026-11-07T07:55:18.144Z" },
 ]
 
 [[package]]
