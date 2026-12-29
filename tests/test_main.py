@@ -510,38 +510,6 @@ def test_directive_multiline_arguments(runner, source, expected):
     assert result.output == expected
 
 
-@pytest.mark.parametrize(
-    "source",
-    [
-        "- item\n\n  .. _foo: https://example.com\n\n  See foo_.\n",
-        ".. note::\n\n    .. _foo:\n\n    Text.\n",
-        "Term\n    .. _foo:\n\n    Text.\n\n        .. _bar: https://example.com\n\n        Quote.\n",
-        "See _`this \\* text` and `a link <https://example.com>`_.\n",
-        "- _`foo`\n",
-        ".. _b:\n\n.. _a: https://example.com\n\nText with a_ and b_.\n",
-    ],
-    ids=[
-        "list_item",
-        "directive",
-        "definition_and_quote",
-        "inline",
-        "inline_in_list",
-        "internal_before_external",
-    ],
-)
-def test_targets_are_kept(runner, source):
-    result = runner.invoke(main, args=["-"], input=source)
-    assert result.exit_code == 0
-    assert result.output == source
-
-
-def test_target_in_footnote_is_not_made_text(runner):
-    source = "Text [1]_.\n\n.. [1] Note.\n\n   .. _foo: https://example.com\n"
-    result = runner.invoke(main, args=["-"], input=source)
-    assert result.exit_code == 0
-    assert result.output == "Text [1]_.\n\n.. [1] Note.\n"
-
-
 def test_docstring_reformatting_with_quotes(runner):
     file = '''
               def fun():
@@ -2295,6 +2263,50 @@ def test_stdin(runner, file, file_type):
     result = runner.invoke(main, args=args, input=output)
     assert result.exit_code == 0
     assert result.output == output
+
+
+@pytest.mark.parametrize(
+    ("note", "expected"),
+    [
+        ("Note.\n\n   .. _foo: https://example.com\n", "Note."),
+        ("Note.\n\n   - a\n\n     .. _foo: https://example.com\n", "Note. - a"),
+    ],
+    ids=["direct", "nested"],
+)
+def test_target_in_footnote_is_not_made_text(runner, note, expected):
+    source = f"Text [1]_.\n\n.. [1] {note}"
+    result = runner.invoke(main, args=["-"], input=source)
+    assert result.exit_code == 0
+    assert result.output == f"Text [1]_.\n\n.. [1] {expected}\n"
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "- item\n\n  .. _foo: https://example.com\n\n  See foo_.\n",
+        ".. note::\n\n    .. _foo:\n\n    Text.\n",
+        "Term\n    .. _foo:\n\n    Text.\n\n        .. _bar: https://example.com\n\n        Quote.\n",
+        "See _`this \\* text` and `a link <https://example.com>`_.\n",
+        "- _`foo`\n",
+        "    Quote.\n\n    -- By *some* _`one`\n",
+        ":a *name* and _`foo`: Text.\n",
+        ".. _b:\n\n.. _a: https://example.com\n\nText with a_ and b_.\n",
+    ],
+    ids=[
+        "list_item",
+        "directive",
+        "definition_and_quote",
+        "inline",
+        "inline_in_list",
+        "inline_in_attribution",
+        "inline_in_field_name",
+        "internal_before_external",
+    ],
+)
+def test_targets_are_kept(runner, source):
+    result = runner.invoke(main, args=["-"], input=source)
+    assert result.exit_code == 0
+    assert result.output == source
 
 
 @pytest.mark.parametrize(

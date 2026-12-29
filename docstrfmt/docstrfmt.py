@@ -431,9 +431,12 @@ class Formatters:
             if node.children:
                 yield inline_markup(node.rawsource)
             return
-        if isinstance(node.parent, (nodes.footnote, nodes.citation)):
-            # Their blocks are joined into one paragraph, where a target is just text.
-            return
+        parent = node.parent
+        while parent is not None:
+            if isinstance(parent, (nodes.footnote, nodes.citation)):
+                # Their blocks are joined into one paragraph, where a target is just text.
+                return
+            parent = parent.parent
         try:
             body = f" {node.attributes['refuri']}"
         except KeyError:
@@ -1006,7 +1009,11 @@ class Formatters:
         context: FormatContext,
     ) -> line_iterator:
         """Format a block-quote attribution node."""
-        text = "".join(chain(self._format_children(node, context)))
+        text = " ".join(
+            _wrap_text(
+                None, chain(self._format_children(node, context)), context, node.line
+            )
+        )
         yield f"-- {text}"
 
     def block_quote(
@@ -1611,7 +1618,11 @@ class Formatters:
             :param context: Format context.
 
         """
-        text = " ".join(chain(self._format_children(node, context)))
+        text = " ".join(
+            _wrap_text(
+                None, chain(self._format_children(node, context)), context, node.line
+            )
+        )
         body = ":"
         field_kinds = [
             "param",
