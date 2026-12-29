@@ -426,7 +426,13 @@ class Formatters:
             .. _target-name: https://example.com
 
         """
-        if not isinstance(node.parent, (nodes.document, nodes.section)):
+        if isinstance(node.parent, nodes.TextElement):
+            # `text <uri>`_ also makes a target, which has no text of its own.
+            if node.children:
+                yield inline_markup(node.rawsource)
+            return
+        if isinstance(node.parent, (nodes.footnote, nodes.citation)):
+            # Their blocks are joined into one paragraph, where a target is just text.
             return
         try:
             body = f" {node.attributes['refuri']}"
@@ -2618,6 +2624,15 @@ class Manager:
             in_run = start is not None
             is_target = isinstance(child, nodes.target)
             if in_run and not is_target:
+                if any(
+                    "refuri" not in target.attributes
+                    and "refname" not in target.attributes
+                    for target in node.children[start:i]
+                ):
+                    # An internal target points to what follows it, so a run that has
+                    # one keeps its order.
+                    start = None
+                    continue
                 # Anonymous targets have a value of `[]` for "names", which will sort to the top. Also,
                 # it's important here that `sorted` is stable, or anonymous targets could break.
                 node.children[start:i] = sorted(  # type: ignore[arg-type]
