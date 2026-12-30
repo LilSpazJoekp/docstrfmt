@@ -1204,7 +1204,17 @@ class Formatters:
             yield f"{leading_space}{line}"
         # Just rely on the order being stable, hopefully.
         for k, v in directive.options.items():
-            yield f"{leading_space}:{k}:" if v is None else f"{leading_space}:{k}: {v}"
+            first_line, *continuation_lines = (v or "").split("\n")
+            # Docutils strips the common indent of all lines but the first.
+            if continuation_lines and (
+                first_line.startswith(" ")
+                or all(line[0].isspace() for line in continuation_lines)
+            ):
+                continuation_lines.insert(0, first_line)
+                first_line = ""
+            yield f"{leading_space}:{k}: {first_line}".rstrip(" ")
+            for line in continuation_lines:
+                yield f"{leading_space}{' ' * context.manager.indent_width}{line}"
 
         if is_code_block:
             text = "\n".join(directive.content.data)
