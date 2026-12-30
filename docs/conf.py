@@ -1,12 +1,12 @@
 """Configuration file for the Sphinx documentation builder."""
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from importlib.metadata import version as _pkg_version
 
 __version__ = _pkg_version("docstrfmt")
 
 author = "Joel Payne"
-copyright = f"{datetime.now(UTC):%Y}, {author}"  # noqa: A001
+copyright = f"{datetime.now(timezone.utc):%Y}, {author}"  # noqa: A001
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "examples/**.rst"]
 extensions = [
     "sphinx.ext.intersphinx",
