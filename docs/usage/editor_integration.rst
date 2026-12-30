@@ -105,7 +105,7 @@ discovery are separate):
         rev: v2.2.1
         hooks:
           - id: docstrfmt
-            types_or: [python, rst, txt]
+            types_or: [python, rst, plain-text]
             args: [--include-txt]
 
 Custom Configuration
@@ -120,7 +120,7 @@ You can customize the pre-commit hook:
         rev: v2.2.1
         hooks:
           - id: docstrfmt
-            types_or: [python, rst, txt]
+            types_or: [python, rst, plain-text]
             args: [--include-txt, --line-length, "72", --check]
 
 *******************
