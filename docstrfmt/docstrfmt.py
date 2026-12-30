@@ -416,7 +416,7 @@ class Formatters:
     def target(
         node: nodes.target,
         _: FormatContext,
-    ) -> line_iterator:
+    ) -> inline_iterator:
         """Format a target node.
 
         Example:
