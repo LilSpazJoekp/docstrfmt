@@ -176,7 +176,12 @@ Add to your ``.vimrc``:
             return
         endif
         let lines = split(formatted, "\n")
+        let view = winsaveview()
         call setline(1, lines)
+        if line('$') > len(lines)
+            silent execute (len(lines) + 1) . ',$delete _'
+        endif
+        call winrestview(view)
     endfunction
 
     command! DocstrfmtDaemon call DocstrfmtDaemon()
