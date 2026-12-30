@@ -4,6 +4,7 @@ import pickle
 import black
 import pytest
 from docutils import nodes
+from docutils.parsers.rst import Directive, directives
 from docutils.utils import new_document
 
 from docstrfmt.docstrfmt import (
@@ -34,6 +35,28 @@ def _span_attributes(doc):
     ]
 
 
+def test_add_directive_reuses_wrappers_only_for_same_base_and_options():
+    """A wrapper is shared only by registrations with the same base class and options."""
+    first = type("SameName", (Directive,), {})
+    second = type("SameName", (Directive,), {"has_content": True})
+    rst_extras.add_directive("wrapper-cache-a", first)
+    rst_extras.add_directive("wrapper-cache-b", second)
+    rst_extras.add_directive("wrapper-cache-c", first, raw=False)
+    rst_extras.add_directive("wrapper-cache-d", first)
+    a, b, c, d = (
+        directives._directives[f"wrapper-cache-{suffix}"] for suffix in "abcd"
+    )
+    assert a is d
+    assert len({a, b, c}) == 3
+    assert a.__bases__ == (first,)
+    assert b.__bases__ == (second,)
+    assert c.__bases__ == (first,)
+    assert a.raw
+    assert not c.raw
+    for wrapper in (a, b, c):
+        assert getattr(rst_extras, wrapper.__name__) is wrapper
+
+
 def test_clip_to_width():
     """Clipping counts display columns, not code points."""
     assert _clip_to_width("abc", 5) == "abc"
@@ -53,6 +76,21 @@ def test_custom_directive_names_are_case_insensitive():
     src = ".. mixedcase::\n\n   -   one\n\n.. MIXEDCASE::\n\n   -   two\n"
     output = manager.format_node(80, manager.parse_string(src))
     assert output == ".. mixedcase::\n\n    - one\n\n.. MIXEDCASE::\n\n    - two\n"
+
+
+def test_custom_directive_option_changes_take_effect():
+    """Registering a custom directive again with other options must not reuse the old one."""
+    register_custom([{"name": "callout-options", "raw": True}])
+    raw_wrapper = directives._directives["callout-options"]
+    register_custom([{"name": "callout-options", "raw": False}])
+    formatted_wrapper = directives._directives["callout-options"]
+    register_custom([{"has_content": False, "name": "callout-options"}])
+    no_content_wrapper = directives._directives["callout-options"]
+    register_custom([{"name": "callout-options", "raw": True}])
+    assert raw_wrapper.raw
+    assert not formatted_wrapper.raw
+    assert not no_content_wrapper.has_content
+    assert directives._directives["callout-options"] is raw_wrapper
 
 
 @pytest.mark.parametrize(

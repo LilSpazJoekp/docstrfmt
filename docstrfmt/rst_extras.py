@@ -9,7 +9,7 @@ about what they would normally expand to.
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from docutils import nodes, utils
 from docutils.parsers.rst import Directive, directives, roles
@@ -98,6 +98,42 @@ class ref_role(_PicklableElement):
 # noinspection PyPep8Naming
 class role(_PicklableElement):
     """A role that doesn't do anything."""
+
+
+def _module_class(
+    name: str, base: type[T], namespace: dict[str, Any], *, key: Any
+) -> type[T]:
+    """Get or create a module-level subclass of ``base``.
+
+    The subclass is stored on this module so it can be found by name, for example when
+    pickling. An existing class is reused only when it has the same base class and
+    ``key``, so a later registration with different options gets its own class instead
+    of silently reusing the first one. Name clashes get a numeric suffix.
+
+    :param name: Preferred name of the subclass.
+    :param base: Class to inherit from.
+    :param namespace: Attributes of the subclass.
+    :param key: Hashable value describing the options the subclass was created with.
+
+    :returns: The matching subclass.
+
+    """
+    module = sys.modules[__name__]
+    candidate = name
+    suffix = 1
+    while (existing := getattr(module, candidate, None)) is not None:
+        if (
+            existing.__bases__ == (base,)
+            and getattr(existing, "_docstrfmt_key", None) == key
+        ):
+            return existing
+        suffix += 1
+        candidate = f"{name}_{suffix}"
+    subclass = cast(
+        "type[T]", type(candidate, (base,), {**namespace, "_docstrfmt_key": key})
+    )
+    setattr(module, candidate, subclass)
+    return subclass
 
 
 def _normalize_directive_spec(
@@ -239,11 +275,9 @@ def add_directive(
     if is_injected:
         namespace["final_argument_whitespace"] = True
         namespace["optional_arguments"] = 1
-    subclass_name = f"docstrfmt_{cls.__name__}"
-    subclass = getattr(sys.modules[__name__], subclass_name, None)
-    if subclass is None:
-        subclass = type(subclass_name, (cls,), namespace)
-        setattr(sys.modules[__name__], subclass_name, subclass)
+    subclass = _module_class(
+        f"docstrfmt_{cls.__name__}", cls, namespace, key=(raw, is_injected)
+    )
     directives.register_directive(name, subclass)
 
 
@@ -370,15 +404,17 @@ def register_custom(
 
     """
     for name, options in validate_custom(custom_directives, custom_roles):
-        cls = type(
+        attributes = {
+            "final_argument_whitespace": options["final_argument_whitespace"],
+            "has_content": options["has_content"],
+            "optional_arguments": options["optional_arguments"],
+            "required_arguments": options["required_arguments"],
+        }
+        cls = _module_class(
             f"docstrfmt_custom_{name}",
-            (Directive,),
-            {
-                "final_argument_whitespace": options["final_argument_whitespace"],
-                "has_content": options["has_content"],
-                "optional_arguments": options["optional_arguments"],
-                "required_arguments": options["required_arguments"],
-            },
+            Directive,
+            attributes,
+            key=tuple(sorted(attributes.items())),
         )
         add_directive(name, cls, raw=options["raw"])
     for name in custom_roles or []:
