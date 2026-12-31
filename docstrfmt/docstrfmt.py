@@ -1135,13 +1135,26 @@ class Formatters:
 
         .. code-block:: rst
 
-            term
+            term : classifier
                 The definition.
 
         """
+        classifiers = [
+            " ".join(
+                _wrap_text(
+                    None,
+                    chain(self._format_children(child, context)),
+                    context,
+                    child.line,
+                )
+            )
+            for child in node.children
+            if isinstance(child, nodes.classifier)
+        ]
         for child in node.children:
             if isinstance(child, nodes.term):
-                yield from self.manager.perform_format(child, context)
+                term = "".join(self.manager.perform_format(child, context))
+                yield " : ".join([term, *classifiers])
             elif isinstance(child, nodes.definition):
                 yield from _with_spaces(
                     context.manager.indent_width,
@@ -2282,11 +2295,14 @@ class Formatters:
                 Definition.
 
         """
-        yield " ".join(
-            _wrap_text(
-                None, chain(self._format_children(node, context)), context, node.line
-            )
+        # docutils leaves an empty text node at the end of a term that is followed by a
+        # classifier; formatting it would add a needless escape after inline markup.
+        children = (
+            self.manager.perform_format(child, context)
+            for child in node.children
+            if not (isinstance(child, nodes.Text) and len(child) == 0)
         )
+        yield " ".join(_wrap_text(None, chain(children), context, node.line))
 
     def tgroup(
         self,

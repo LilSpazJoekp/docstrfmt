@@ -54,6 +54,21 @@ def test_custom_directive_names_are_case_insensitive():
     assert output == ".. mixedcase::\n\n    - one\n\n.. MIXEDCASE::\n\n    - two\n"
 
 
+@pytest.mark.parametrize(
+    "source",
+    [
+        "value : int\n    The value.\n",
+        "value : int : optional\n    The value.\n",
+        "``value`` : :class:`int`\n    The value.\n",
+        "``a``\\ ``b`` : int\n    The value.\n",
+        ".. py:class:: Foo\n\n    value : int\n        The value.\n",
+    ],
+)
+def test_definition_list_classifiers_are_kept(manager, source):
+    """Classifiers after a definition list term must not be dropped."""
+    assert manager.format_node(80, manager.parse_string(source)) == source
+
+
 def test_duplicate_targets_roundtrip(manager):
     """Regression test for #176.
 
