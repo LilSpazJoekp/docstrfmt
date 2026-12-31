@@ -31,6 +31,12 @@
 - Fixed definition list classifiers (e.g., ``value : int``) being dropped.
 - Fixed directive arguments that span multiple lines (e.g., multiple signatures in
   ``py:function``) losing their indentation and breaking out of the directive.
+- Hyperlink targets in list items, directives, block quotes and other nested blocks are
+  no longer deleted.
+- Inline targets are no longer deleted together with their text.
+- Fixed a crash on inline markup in block quote attributions and field names.
+- Internal hyperlink targets are no longer moved past the targets next to them, which
+  changed what they point to.
 
 
 
