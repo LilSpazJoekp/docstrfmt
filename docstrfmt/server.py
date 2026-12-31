@@ -8,7 +8,7 @@ from aiohttp import web
 from docutils import utils
 
 from . import DEFAULT_LINE_LENGTH, Manager, rst_extras
-from .exceptions import InvalidRstErrors
+from .exceptions import InvalidRstError, InvalidRstErrors
 
 log = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ async def handler(request: web.Request) -> web.Response:
             width, manager.parse_string(body, file="<server_input>")
         )
         resp = web.Response(text=text)
-    except (InvalidRstErrors, utils.SystemMessage) as error:
+    except (InvalidRstError, InvalidRstErrors, utils.SystemMessage) as error:
         logging.warning(f"Failed to parse input: {error}")
         resp = web.Response(status=400, text=str(error))
     except Exception as error:

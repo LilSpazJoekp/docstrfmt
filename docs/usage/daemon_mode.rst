@@ -144,6 +144,7 @@ Create a VS Code extension that uses the daemon:
             };
 
             const req = http.request(options, (res) => {
+                res.setEncoding('utf8');
                 let data = '';
                 res.on('data', (chunk) => data += chunk);
                 res.on('end', () => {

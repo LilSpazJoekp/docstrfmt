@@ -255,7 +255,9 @@ With pre-commit
         hooks:
           - id: docstrfmt
             language_version: python3
-            types_or: [python, rst, plain-text] # only needed if you want to include txt files.
+            # Only needed if you want to include .txt files.
+            types_or: [python, rst, plain-text]
+            args: [--include-txt]
 
 **************
  Contributing

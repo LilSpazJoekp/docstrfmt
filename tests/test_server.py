@@ -75,6 +75,18 @@ async def test_server_invalid_rst(client):
 
 
 @pytest.mark.asyncio
+async def test_server_invalid_rst_from_formatter(client):
+    """Errors raised while formatting (not parsing) are also client errors."""
+    rst_extras.register()
+    response = await client.post("/", data=b"Title\n=====\n\n:returns:\n")
+    assert response.status == 400
+    assert await response.text() == (
+        'ERROR: File "<server_input>", line 4:\nEmpty `:returns:` field. Please add a'
+        " field body or omit completely."
+    )
+
+
+@pytest.mark.asyncio
 async def test_server_unexpected_error(client):
     rst_extras.register()
     with mock.patch(
