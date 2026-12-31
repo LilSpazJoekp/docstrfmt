@@ -2150,7 +2150,8 @@ class Formatters:
             ===== =====
 
         """
-        # If any cell spans multiple rows/columns, render as a grid table.
+        # A blank first column in a simple table marks a continuation line.
+        # Use a grid for these rows as well as for spanning cells.
         tgroup = next((c for c in node.children if isinstance(c, nodes.tgroup)), None)
         if tgroup is not None:
             thead = next(
@@ -2167,14 +2168,15 @@ class Formatters:
                 header_row_count = len(thead_rows)
             if tbody is not None:
                 all_rows.extend(c for c in tbody.children if isinstance(c, nodes.row))
-            has_spans = any(
+            needs_grid = any(
                 entry.attributes.get("morerows", 0)
                 or entry.attributes.get("morecols", 0)
+                or (column == 0 and not entry.children)
                 for row in all_rows
-                for entry in row.children
+                for column, entry in enumerate(row.children)
                 if isinstance(entry, nodes.entry)
             )
-            if has_spans:
+            if needs_grid:
                 yield from self._render_grid_table(
                     context, all_rows, int(tgroup["cols"]), header_row_count
                 )

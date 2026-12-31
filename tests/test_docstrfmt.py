@@ -153,6 +153,31 @@ def test_grid_table_combining_characters(manager):
     ]
 
 
+@pytest.mark.parametrize(
+    ("first", "divider", "second"),
+    [
+        ("|   | A |", "+===+===+", "| 1 | B |"),
+        ("| 1 | A |", "+---+---+", "|   | B |"),
+        ("| 1 | A |", "+---+---+", "|   |   |"),
+    ],
+    ids=["header", "body", "empty-row"],
+)
+def test_grid_table_empty_first_cell(manager, first, divider, second):
+    """An empty first cell must not cause a row to disappear or merge with another."""
+    source = f"+---+---+\n{first}\n{divider}\n{second}\n+---+---+\n"
+    doc = manager.parse_string(source)
+    output = manager.format_node(80, doc)
+    reparsed = manager.parse_string(output)
+    assert node_eq(doc, reparsed)
+    assert manager.format_node(80, reparsed) == output
+
+
+def test_grid_table_empty_second_cell(manager):
+    """An empty second cell still permits a simple table."""
+    source = "+---+---+\n| A | 1 |\n+---+---+\n| B |   |\n+---+---+\n"
+    assert manager.format_node(80, manager.parse_string(source)) == "= =\nA 1\nB\n= =\n"
+
+
 def test_grid_table_malformed_spans(manager):
     """A grid table whose spans or entry counts don't fit the grid still renders."""
     rows = [
