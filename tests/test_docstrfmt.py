@@ -1,8 +1,10 @@
 import logging
+import pickle
 
 import black
 import pytest
 from docutils import nodes
+from docutils.parsers.rst import Directive, directives
 from docutils.utils import new_document
 
 from docstrfmt.docstrfmt import (
@@ -12,7 +14,7 @@ from docstrfmt.docstrfmt import (
     _clip_to_width,
 )
 
-from docstrfmt import Manager
+from docstrfmt import Manager, rst_extras
 from docstrfmt.rst_extras import register_custom
 from tests import node_eq
 
@@ -31,6 +33,28 @@ def _span_attributes(doc):
         (entry.get("morerows", 0), entry.get("morecols", 0))
         for entry in doc.findall(nodes.entry)
     ]
+
+
+def test_add_directive_reuses_wrappers_only_for_same_base_and_options():
+    """A wrapper is shared only by registrations with the same base class and options."""
+    first = type("SameName", (Directive,), {})
+    second = type("SameName", (Directive,), {"has_content": True})
+    rst_extras.add_directive("wrapper-cache-a", first)
+    rst_extras.add_directive("wrapper-cache-b", second)
+    rst_extras.add_directive("wrapper-cache-c", first, raw=False)
+    rst_extras.add_directive("wrapper-cache-d", first)
+    a, b, c, d = (
+        directives._directives[f"wrapper-cache-{suffix}"] for suffix in "abcd"
+    )
+    assert a is d
+    assert len({a, b, c}) == 3
+    assert a.__bases__ == (first,)
+    assert b.__bases__ == (second,)
+    assert c.__bases__ == (first,)
+    assert a.raw
+    assert not c.raw
+    for wrapper in (a, b, c):
+        assert getattr(rst_extras, wrapper.__name__) is wrapper
 
 
 def test_clip_to_width():
@@ -54,6 +78,21 @@ def test_custom_directive_names_are_case_insensitive():
     assert output == ".. mixedcase::\n\n    - one\n\n.. MIXEDCASE::\n\n    - two\n"
 
 
+def test_custom_directive_option_changes_take_effect():
+    """Registering a custom directive again with other options must not reuse the old one."""
+    register_custom([{"name": "callout-options", "raw": True}])
+    raw_wrapper = directives._directives["callout-options"]
+    register_custom([{"name": "callout-options", "raw": False}])
+    formatted_wrapper = directives._directives["callout-options"]
+    register_custom([{"has_content": False, "name": "callout-options"}])
+    no_content_wrapper = directives._directives["callout-options"]
+    register_custom([{"name": "callout-options", "raw": True}])
+    assert raw_wrapper.raw
+    assert not formatted_wrapper.raw
+    assert not no_content_wrapper.has_content
+    assert directives._directives["callout-options"] is raw_wrapper
+
+
 @pytest.mark.parametrize(
     "source",
     [
@@ -69,12 +108,31 @@ def test_definition_list_classifiers_are_kept(manager, source):
     assert manager.format_node(80, manager.parse_string(source)) == source
 
 
+@pytest.mark.parametrize(
+    "node_class", [rst_extras.directive, rst_extras.ref_role, rst_extras.role]
+)
+def test_docstrfmt_nodes_drop_live_objects_when_pickled(node_class):
+    """Sphinx pickles doctrees, which fails on the live directive and role objects."""
+
+    def live_object():  # local functions cannot be pickled
+        pass
+
+    node = node_class("", directive=live_object, role=live_object, text="kept")
+    restored = pickle.loads(pickle.dumps(node))
+    assert isinstance(restored, node_class)
+    assert restored.attributes["text"] == "kept"
+    assert "directive" not in restored.attributes
+    assert "role" not in restored.attributes
+    assert node.attributes["directive"] is live_object
+    assert node.attributes["role"] is live_object
+
+
 def test_duplicate_targets_roundtrip(manager):
     """Regression test for #176.
 
     A target that duplicates an existing name with the same URI is only reported by
-    docutils at INFO level, so formatting continued and raised an IndexError because
-    the duplicate's name lives in ``dupnames`` instead of ``names``.
+    docutils at INFO level, so formatting continued and raised an IndexError because the
+    duplicate's name lives in ``dupnames`` instead of ``names``.
 
     """
     text = (
