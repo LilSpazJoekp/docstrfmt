@@ -27,6 +27,8 @@
 - The rows of a ``csv-table`` directive are no longer merged into a single line.
 - Fixed ``IndexError`` occurring when formatting bodies with duplicate targets.
 - The caption and options of the ``table`` directive are now preserved.
+- Fixed directive option values that span multiple lines losing their indentation and
+  breaking out of the directive.
 - Fixed unnecessary backslash-space escapes around inline markup next to Unicode
   punctuation.
 - Fixed definition list classifiers (e.g., ``value : int``) being dropped.

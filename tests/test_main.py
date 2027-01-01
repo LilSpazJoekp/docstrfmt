@@ -520,6 +520,63 @@ def test_directive_multiline_arguments(runner, source, expected):
     assert result.output == expected
 
 
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (
+            ".. image:: a.png\n   :alt: first line\n     second line\n       third line\n   :width: 10\n",
+            ".. image:: a.png\n    :alt: first line\n        second line\n          third line\n    :width: 10\n",
+        ),
+        (
+            ".. image:: a.png\n\t:alt:\n\t\tfirst line\n\t\tsecond line\n",
+            ".. image:: a.png\n    :alt: first line\n        second line\n",
+        ),
+        (
+            ".. image:: a.png\n    :alt:\n      first line\n        second line\n",
+            ".. image:: a.png\n    :alt:\n        first line\n          second line\n",
+        ),
+        (
+            ".. image:: a.png\n    :alt:\n        first line\n      second line\n",
+            ".. image:: a.png\n    :alt:\n          first line\n        second line\n",
+        ),
+        (
+            ".. code-block:: text\n    :caption: 日本語\n     中文\n\n    code\n",
+            ".. code-block:: text\n    :caption: 日本語\n        中文\n\n    code\n",
+        ),
+        (
+            ".. image:: a.png\n    :alt:\n        日本語\n        \u3000中文\n",
+            ".. image:: a.png\n    :alt:\n        日本語\n        \u3000中文\n",
+        ),
+        (
+            "- item\n\n  .. note::\n\n      .. figure:: a.png\n          :alt: first line\n            second line\n\n          Caption\n",
+            "- item\n\n  .. note::\n\n      .. figure:: a.png\n          :alt: first line\n              second line\n\n          Caption\n",
+        ),
+        (
+            ".. |a| image:: a.png\n    :alt: first line\n     second line\n    :width: 10\n",
+            ".. |a| image:: a.png\n    :alt: first line\n        second line\n    :width: 10\n",
+        ),
+    ],
+    ids=[
+        "deeper-line",
+        "value-on-next-line",
+        "all-deeper-than-first",
+        "first-deeper",
+        "wide-characters",
+        "wide-space",
+        "nested",
+        "substitution",
+    ],
+)
+def test_directive_multiline_options(runner, source, expected):
+    result = runner.invoke(main, args=["-"], input=source)
+    assert result.exit_code == 0
+    assert result.output == expected
+    # The formatted output is stable.
+    result = runner.invoke(main, args=["-"], input=expected)
+    assert result.exit_code == 0
+    assert result.output == expected
+
+
 def test_docstring_reformatting_with_quotes(runner):
     file = '''
               def fun():
