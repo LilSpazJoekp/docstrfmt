@@ -164,7 +164,7 @@ def update_pre_commit_examples(version):
     for path in PRE_COMMIT_EXAMPLES:
         with open(path, encoding="utf-8") as fp:
             content = fp.read()
-        updated = re.sub(r"\brev: v\d+(\.\d+)+", f"rev: v{version}", content)
+        updated = re.sub(r"\brev: v\d+(?:\.\d+)*", f"rev: v{version}", content)
         if updated != content:
             with open(path, "w", encoding="utf-8") as fp:
                 fp.write(updated)
