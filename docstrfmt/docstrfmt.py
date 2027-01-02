@@ -1197,8 +1197,13 @@ class Formatters:
             # These directives have a required argument that we want to preserve, but
             # the content is just a normal paragraph that we can format like usual.
             # If there is more than 1 argument, then those need to be moved to the
-            # content attribute.
-            directive.content = StringList(directive.arguments[1:])
+            # content attribute, before any content that is already there.
+            content = directive.arguments[1].split("\n")
+            if directive.content:
+                content.append("")
+                directive.content_offset -= len(content)
+                content.extend(directive.content)
+            directive.content = StringList(content)
             directive.arguments = directive.arguments[:1]
 
         parts = [
