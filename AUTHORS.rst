@@ -39,5 +39,6 @@
 - Bernát Gábor <gaborjbernat@gmail.com> `@gaborbernat <https://github.com/gaborbernat>`_
 - Nicholas Lindsey <nicholas.lindsey@canonical.com> `@nryanl
   <https://github.com/nryanl>`_
+- Filip Nowakowicz `@FilipNowakowicz <https://github.com/FilipNowakowicz>`_
 
 .. Add "Name <email (optional)> `@GithubUsername <https://github.com/GithubUsername>`_" above this line.

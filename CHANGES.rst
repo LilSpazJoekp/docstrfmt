@@ -31,6 +31,9 @@
   breaking out of the directive.
 - Fixed unnecessary backslash-space escapes around inline markup next to Unicode
   punctuation.
+- Fixed the body of ``versionadded``, ``versionchanged``, ``deprecated`` and
+  ``versionremoved`` directives being deleted when there is also text on the same line
+  as the version.
 - Fixed definition list classifiers (e.g., ``value : int``) being dropped.
 - Fixed directive arguments that span multiple lines (e.g., multiple signatures in
   ``py:function``) losing their indentation and breaking out of the directive.

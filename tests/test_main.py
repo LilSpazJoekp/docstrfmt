@@ -256,6 +256,12 @@ def test_captioned_table_inline_markup(runner):
             ".. versionremoved:: 1.0 This was removed in version 1.0.",
             ".. versionremoved:: 1.0\n\n    This was removed in version 1.0.\n",
         ),
+        (
+            ".. versionchanged:: 1.0 This was changed\n   in version 1.0.\n\n"
+            "   This is the body.\n\n   - item\n",
+            ".. versionchanged:: 1.0\n\n    This was changed in version 1.0.\n\n"
+            "    This is the body.\n\n    - item\n",
+        ),
     ],
 )
 def test_changes(runner, file, expected):
